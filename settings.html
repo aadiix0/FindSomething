@@ -48,9 +48,26 @@ portswigger.net
            <a href="#"><div style="width: 40px; height: 28px; float: left; text-align: center; line-height: 28px; font-size: 14px; background: #000000; color: #ffffff; border: 1px solid black;border-radius: 2px 2px 2px 2px; margin-left: 10px; margin-top: 10px;" id="save_allowlist" class="settingSave">保存</div></a>
         </div>
 
-        <div style="width: 600px; height: 800px; float: left;">
-            
+        <div style="width: 450px; height: 800px; float: left; margin-left: 20px;">
+            <div class="findsomething_title" style="margin-bottom:10px;" id="settingLayout"></div>
+            <div style="width: 450px; float: left; text-align: left; line-height: 34px;">
+                <div id="layout-container" style="border: 1px solid #e8e8e8; padding: 10px; min-height: 300px; background: #f9f9f9;">
+                    <div style="margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #333;" id="settingLayoutLeftArea"></h4>
+                        <div id="left-layout-items" class="layout-items"></div>
+                    </div>
+                    <div style="margin-bottom: 15px;">
+                        <h4 style="margin: 0 0 10px 0; color: #333;" id="settingLayoutRightArea"></h4>
+                        <div id="right-layout-items" class="layout-items"></div>
+                    </div>
+                </div>
+                <div style="margin-top: 10px;">
+                    <a href="#"><div style="width: 100px; height: 28px; float: left; text-align: center; line-height: 28px; font-size: 14px; background: #ffffff; color: #000000; border: 1px solid black;border-radius: 2px 2px 2px 2px;" id="reset-layout" class="settingResetAndSave">恢复默认</div></a>
+                    <a href="#"><div style="width: 40px; height: 28px; float: left; text-align: center; line-height: 28px; font-size: 14px; background: #000000; color: #ffffff; border: 1px solid black;border-radius: 2px 2px 2px 2px; margin-left: 10px;" id="save-layout" class="settingSave">保存</div></a>
+                </div>
+            </div>
         </div>
+        <div style="clear: both;"></div>
     </div>
 </body>
 <style type="text/css">
@@ -74,6 +91,50 @@ portswigger.net
     }
     textarea:focus{
         outline: none;
+    }
+    .layout-items {
+        min-height: 50px;
+        border: 1px dashed #ccc;
+        padding: 5px;
+        background: white;
+    }
+    .layout-item {
+        display: flex;
+        align-items: center;
+        padding: 8px;
+        margin: 5px 0;
+        background: white;
+        border: 1px solid #ddd;
+        border-radius: 4px;
+        cursor: move;
+        user-select: none;
+        transition: all 0.2s ease;
+    }
+    .layout-item:hover {
+        background: #f0f0f0;
+        border-color: #999;
+    }
+    .layout-item.dragging {
+        opacity: 0.5;
+        transform: rotate(5deg);
+    }
+    .layout-item .drag-handle {
+        margin-right: 8px;
+        color: #999;
+        font-size: 12px;
+        cursor: move;
+    }
+    .layout-item .item-name {
+        flex: 1;
+        font-weight: bold;
+    }
+    .layout-item .item-priority {
+        color: #666;
+        font-size: 12px;
+    }
+    .layout-drop-zone {
+        border: 2px dashed #4CAF50;
+        background: #f0f8f0;
     }
 </style>
 <script type="text/javascript" src="settings.js"></script>

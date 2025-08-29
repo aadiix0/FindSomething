@@ -36,7 +36,33 @@ function init_locales() {
 
 init_locales()
 
-var key = ["ip","ip_port","domain","path","incomplete_path","url","static","sfz","mobile","mail","jwt","algorithm","secret"]
+const defaultLayout = {
+    leftColumn: [
+        { id: "ip", name: "IP" },
+        { id: "ip_port", name: "IP_PORT" },
+        { id: "domain", name: "Domain" },
+        { id: "mail", name: "Mail" },
+        { id: "mobile", name: "Mobile" },
+        { id: "sfz", name: "SFZ" },
+    ],
+    rightColumn: [
+        { id: "path", name: "Path" },
+        { id: "incomplete_path", name: "Incomplete Path" },
+        { id: "url", name: "URL" },
+        { id: "static", name: "Static URL" },
+        { id: "jwt", name: "JWT" },
+        { id: "algorithm", name: "Algorithm" },
+        { id: "secret", name: "Secret" },
+    ],
+};
+
+let currentLayout = defaultLayout;
+
+chrome.storage.local.get(['layout_config'], (result) => {
+    if (result.layout_config) {
+        currentLayout = result.layout_config;
+    }
+});
 
 function init_copy() {
     var elements = document.getElementsByClassName("copy");
@@ -99,34 +125,117 @@ function sleep (time) {
 }
 
 function show_info(result_data) {
-    for (var k in key){
-        if (result_data[key[k]]){
-            // console.log(result_data[key[k]])
-            let container = document.getElementById(key[k]);
-            while((ele = container.firstChild)){
-                ele.remove();
-            }
-            container.style.whiteSpace = "pre";
-            for (var i in result_data[key[k]]){
-                let tips = document.createElement("div");
-                tips.setAttribute("class", "tips")
-                let link = document.createElement("a");
-                let source = result_data['source'][result_data[key[k]][i]];
-                if (source) {
-                    //虽然无法避免被xss，但插件默认提供了正确的CSP，这意味着我们即使不特殊处理，javascript也不会被执行。
-                    // source = 'javascript:console.log`1`'
-                    link.setAttribute("href", source);
-                    link.setAttribute("title", source);
+    const allItems = [...currentLayout.leftColumn, ...currentLayout.rightColumn];
+    for (const item of allItems) {
+        const key = item.id;
+        if (result_data[key]) {
+            let container = document.getElementById(key);
+            if (container) {
+                while (container.firstChild) {
+                    container.removeChild(container.firstChild);
                 }
-                link.appendChild(tips);
-                let span = document.createElement("span");
-                span.textContent = result_data[key[k]][i]+'\n';
-                container.appendChild(link);
-                container.appendChild(span);
+                container.style.whiteSpace = "pre";
+                for (var i in result_data[key]) {
+                    let tips = document.createElement("div");
+                    tips.setAttribute("class", "tips")
+                    let link = document.createElement("a");
+                    let source = result_data['source'][result_data[key][i]];
+                    if (source) {
+                        link.setAttribute("href", source);
+                        link.setAttribute("title", source);
+                    }
+                    link.appendChild(tips);
+                    let span = document.createElement("span");
+                    span.textContent = result_data[key][i] + '\n';
+                    processCollapsibleElements(span);
+                    container.appendChild(link);
+                    container.appendChild(span);
+                }
             }
         }
     }
 }
+
+function processCollapsibleElements(element) {
+    if (!element || element.dataset.collapsibleSetup === "true") return;
+
+    const content = element.textContent || "";
+    if (!content.trim() || content.length < 40) {
+        element.dataset.collapsibleSetup = "true";
+        return;
+    }
+
+    let shouldCollapse = false;
+    if (content.length >= 200) {
+        shouldCollapse = true;
+    } else {
+        const lineCount = (content.match(/\n/g) || []).length + 1;
+        if (lineCount > 2) {
+            shouldCollapse = true;
+        } else if (content.length > 100) {
+            const wrappedLineCount = Math.ceil(content.length / 50);
+            if (wrappedLineCount > 2) {
+                shouldCollapse = true;
+            }
+        }
+    }
+
+    if (shouldCollapse) {
+        element.classList.add("collapsible", "collapsed");
+
+        const expandHintText = chrome.i18n.getMessage("popupClickToExpand") || "Click to expand";
+        const collapseHintText = chrome.i18n.getMessage("popupClickToCollapse") || "Click to collapse";
+
+        const expandHint = document.createElement("span");
+        expandHint.className = "expand-hint";
+        expandHint.textContent = ` ▼ [${expandHintText}]`;
+
+        const collapseHint = document.createElement("span");
+        collapseHint.className = "collapse-hint";
+        collapseHint.textContent = ` ▲ [${collapseHintText}]`;
+        collapseHint.style.display = "none";
+
+        element.appendChild(expandHint);
+        element.appendChild(collapseHint);
+    }
+
+    element.dataset.collapsibleSetup = "true";
+}
+
+document.addEventListener("click", (event) => {
+    let target = event.target;
+
+    if (target.tagName !== "SPAN" && !target.classList.contains("collapsible")) {
+        target = event.target.closest("span.collapsible");
+    }
+
+    if (!target || !target.classList.contains("collapsible")) {
+        return;
+    }
+
+    if (event.target.classList.contains("expand-hint") || event.target.classList.contains("collapse-hint")) {
+        return;
+    }
+
+    event.stopPropagation();
+    event.preventDefault();
+
+    const isExpanded = target.classList.contains("expanded");
+    const expandHint = target.querySelector(".expand-hint");
+    const collapseHint = target.querySelector(".collapse-hint");
+
+    if (isExpanded) {
+        target.classList.remove("expanded");
+        target.classList.add("collapsed");
+        if (expandHint) expandHint.style.display = "inline";
+        if (collapseHint) collapseHint.style.display = "none";
+    } else {
+        target.classList.remove("collapsed");
+        target.classList.add("expanded");
+        if (expandHint) expandHint.style.display = "none";
+        if (collapseHint) collapseHint.style.display = "inline";
+    }
+});
 
 getCurrentTab().then(function get_info(tab) {
     chrome.storage.local.get(["findsomething_result_"+tab.url], function(result_data) {
