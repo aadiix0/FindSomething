@@ -173,4 +173,13 @@ chrome.storage.onChanged.addListener(function(changes, namespace) {
     })
 })
 
+chrome.storage.local.get(["darkMode"], function(settings){
+	let darkMode = settings.darkMode;
+	if (darkMode) {
+		document.body.classList.add("dark-mode");
+	} else {
+		document.body.classList.remove("dark-mode");
+	}
+});
+
 init_copy();

@@ -10,6 +10,7 @@ function init_locales() {
 		"settingClearCache",
 		"settingClearLocalStorage",
 		"settingGlobalFloatingWindow",
+		"settingDarkMode",
 		"settingAutoTimeout",
 		"settingWebhook",
 		"settingWebhookUrl",
@@ -101,6 +102,19 @@ document.getElementById("fetch_timeout").onclick=function () {
 	// console.log(webhook_setting);
 }
 
+document.getElementById("dark_mode").onclick=function () {
+	chrome.storage.local.get(["darkMode"], function(settings){
+		let darkMode = settings.darkMode;
+		chrome.storage.local.set({"darkMode": !darkMode});
+		document.getElementById('dark_mode').textContent = !darkMode ? chrome.i18n.getMessage("settingOpened") : chrome.i18n.getMessage("settingClosed");
+		if (!darkMode) {
+			document.body.classList.add("dark-mode");
+		} else {
+			document.body.classList.remove("dark-mode");
+		}
+	});
+}
+
 document.getElementById("settingSafeMode").onclick=function () {
 	// var webhook_setting = {};
 	chrome.storage.local.get(["settingSafeMode"], function(settings){
@@ -127,6 +141,16 @@ chrome.storage.local.get(["global_float"], function(settings){
 });
 chrome.storage.local.get(["fetch_timeout"], function(settings){
 	document.getElementById('fetch_timeout').textContent = settings["fetch_timeout"]==true ? chrome.i18n.getMessage("settingOpened") : chrome.i18n.getMessage("settingClosed");
+});
+
+chrome.storage.local.get(["darkMode"], function(settings){
+	let darkMode = settings.darkMode;
+	document.getElementById('dark_mode').textContent = darkMode ? chrome.i18n.getMessage("settingOpened") : chrome.i18n.getMessage("settingClosed");
+	if (darkMode) {
+		document.body.classList.add("dark-mode");
+	} else {
+		document.body.classList.remove("dark-mode");
+	}
 });
 
 chrome.storage.local.get(["settingSafeMode"], function(settings){
